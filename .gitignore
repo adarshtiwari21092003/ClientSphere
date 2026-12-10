@@ -1,4 +1,4 @@
-﻿# Environment secrets
+# Environment secrets
 .env
 .env.*
 !.env.example
@@ -35,3 +35,6 @@ apps/web/backup-*/
 apps/web/*.backup-*
 apps/web/*.bak
 apps/web/*.before-*
+
+# Docker local overrides
+docker-compose.override.yml

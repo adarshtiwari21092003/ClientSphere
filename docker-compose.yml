@@ -1,0 +1,57 @@
+﻿services:
+  db:
+    image: postgres:16-alpine
+    container_name: clientsphere-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: clientsphere
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-clientsphere_dev_password}
+      POSTGRES_DB: clientsphere
+    ports:
+      - "5436:5432"
+    volumes:
+      - clientsphere_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U clientsphere -d clientsphere"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  api:
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile
+    container_name: clientsphere-api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://clientsphere:${POSTGRES_PASSWORD:-clientsphere_dev_password}@db:5432/clientsphere?schema=public
+      JWT_SECRET: ${JWT_SECRET:-clientsphere-local-compose-secret-change-me}
+      PORT: 4000
+      WEB_ORIGIN: http://localhost:3000
+    ports:
+      - "4000:4000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+
+  web:
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:4000/api/v1
+    container_name: clientsphere-web
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  clientsphere_postgres_data:

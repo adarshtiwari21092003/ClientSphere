@@ -1,0 +1,16 @@
+﻿{
+    "name":  "clientsphere",
+    "version":  "1.0.0",
+    "private":  true,
+    "workspaces":  [
+                       "apps/*"
+                   ],
+    "scripts":  {
+                    "dev:api":  "npm run dev --workspace=clientsphere-api",
+                    "dev:web":  "npm run dev --workspace=web",
+                    "build:api":  "npm run build --workspace=clientsphere-api",
+                    "build:web":  "npm run build --workspace=web",
+                    "build":  "npm run build:api \u0026\u0026 npm run build:web",
+                    "test:api":  "npm run test --workspace=clientsphere-api"
+                }
+}
